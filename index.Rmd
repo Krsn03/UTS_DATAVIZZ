@@ -1,0 +1,84 @@
+---
+title: "UTS Data Vizz"
+author: "Kresna Ardy Bayuaji - A320240009 - Itesa Muhhamadiyah Semarang"
+output: html_document
+date: "2025-11-10"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+# PERSOALAN
+Pada ujian ini, lakukan eksplorasi dan visualisasi data menggunakan R. Dataset ini berisi
+informasi mengenai perkembangan indikator sosial ekonomi di berbagai negara dunia
+dari tahun 1952 hingga 2007, dengan interval setiap lima tahun. Variabel yang terdapat
+di dalamnya meliputi nama negara (country), benua (continent), tahun pengamatan (year),
+harapan hidup (lifeExp), jumlah penduduk (pop), dan pendapatan per kapita (gdpPercap).
+
+```{r echo=FALSE, warning=FALSE, results='hide'}
+library(tidyverse)
+library(readxl) # untuk membaca file format .xlsx 
+library(scales) # Untuk format mata uang pada sumbu Y
+data <- read_excel("Dataset UTS.xlsx")
+```
+
+
+## Soal Pertama
+Buatlah scatter plot antara pendapatan per kapita (gdpPercap) dan harapan hidup
+(lifeExp) untuk seluruh negara. Gunakan warna berbeda untuk membedakan benua
+(continent), dan atur ukuran titik berdasarkan jumlah populasi (pop) agar
+perbedaan jumlah penduduk antar negara dapat terlihat dengan jelas. Selain itu, ubah
+skala sumbu X ke skala logaritmik agar distribusi data lebih mudah dibaca. Berikan
+interpretasi mengenai hubungan antara tingkat pendapatan, harapan hidup,
+dan ukuran populasi berdasarkan grafik yang hasilkan.
+
+```{r echo=FALSE, warning=FALSE}
+ggplot(data, aes(x = gdpPercap, y = lifeExp, color = continent, size = pop)) +
+  geom_point(alpha = 0.7) + 
+  
+  labs(
+    title = "Hubungan Pendapatan per Kapita dan Harapan Hidup (Global)",
+    x = "Pendapatan per Kapita (skala log)",
+    y = "Harapan Hidup (tahun)",
+    color = "Benua",
+    size = "Populasi"
+  ) +
+  theme_minimal()  +
+  scale_x_log10( #log10 untuk kelipatan angka di sumbu X
+    labels = scales::comma_format(
+      prefix = "US$")
+    )
+```
+
+
+## Soal Kedua
+Setelah membuat scatter plot yang menampilkan hubungan antara pendapatan per
+kapita (gdpPercap) dan harapan hidup (lifeExp) untuk seluruh negara dengan warna
+berdasarkan benua (continent) dan ukuran titik berdasarkan populasi (pop), lanjutkan
+analisis dengan membuat grafik yang memisahkan tampilan berdasarkan benua
+agar pola di setiap wilayah dunia dapat dibandingkan dengan lebih jelas. Gunakan fungsi
+facet_wrap() atau facet_grid() pada ggplot2 untuk membuat scatter plot terpisah untuk
+setiap benua. Pertahankan skala sumbu X dalam skala logaritmik dan gunakan
+ukuran titik yang proporsional terhadap populasi seperti pada soal sebelumnya. Jelaskan
+apakah pola hubungan antara pendapatan per kapita, harapan hidup, dan
+populasi berbeda antar benua.
+
+```{r}
+ggplot(data, aes(x = gdpPercap, y = lifeExp, color = continent, size = pop)
+) +
+  geom_point(alpha = 0.7) + 
+  labs(
+    title = "Perbandingan Hubungan GDP dan Harapan Hidup di Setiap Benua",
+    subtitle = "Menggunakan facet_wrap() untuk membandingkan pola antar wilayah.",
+    x = "Pendapatan per Kapita (skala log)",
+    y = "Harapan Hidup (tahun)",
+    color = "Benua",
+    size = "Populasi"
+  ) +
+  theme_minimal() +
+  facet_wrap(~ continent) + #untuk memisahkan grafik dan membandingkan nya
+  scale_x_log10( #log10 untuk kelipatan angka di sumbu X
+    labels = scales::comma_format()
+  )
+```
+
